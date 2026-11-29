@@ -1,0 +1,39 @@
+// Android packaging of the Tristan port.  The native libraries (libSDL2.so, libmain.so) are built by
+// android/build_native.sh into app/jniLibs; this project only adds the Java side and the game files.
+//   sdlDir  : SDL2 source folder (its Java glue, org.libsdl.app.*, must match the native SDL2)
+//   gameDir : folder with the original Tristan files (packed into the APK as assets/TRISTAN)
+plugins { id 'com.android.application' }
+
+def sdlDir = project.findProperty('sdlDir') ?: 'D:/ai/workdir/tristan/SDL2'
+def gameDir = project.findProperty('gameDir') ?: "${rootDir}/../.."
+
+android {
+    namespace 'org.tristanport.tristan'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.tristanport.tristan'
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets {
+        main {
+            java.srcDirs += ["${sdlDir}/android-project/app/src/main/java"]
+            jniLibs.srcDirs = ['jniLibs']
+            assets.srcDirs = ["${buildDir}/gameassets"]
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.debug }
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+tasks.register('copyGameFiles', Copy) {
+    from(gameDir) {
+        include 'TRIST256.EXE', 'RES.LIB', 'SOUNDS.LIB', 'SOUNDS.INS', 'FM.LIB', 'PCSNDS.LIB', 'TRISTAN.CFG'
+    }
+    into "${buildDir}/gameassets/TRISTAN"
+}
+preBuild.dependsOn 'copyGameFiles'

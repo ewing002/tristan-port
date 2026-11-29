@@ -1,0 +1,9 @@
+build/
+build-android/
+android/build/
+android/app/jniLibs/
+android/.gradle/
+*.apk
+*.exe
+*.o
+*.obj

@@ -1,0 +1,1 @@
+256e:0000 ctvoice_entry   # CT-VOICE.DRV linked into the exe: native (src/snd.c)
